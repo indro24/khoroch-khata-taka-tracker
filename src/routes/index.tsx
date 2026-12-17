@@ -21,12 +21,12 @@ import {
   WalletCards,
   type LucideIcon,
 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { addExpenseFn, deleteExpenseFn } from "@/lib/expenses.functions";
 import {
-  addExpense,
-  deleteExpense,
   EXPENSE_CATEGORIES,
   expenseInputSchema,
   expensesQueryOptions,
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Khoroch Khata — Student Expense Tracker" },
       {
         property: "og:description",
-        content: "Track student spending in taka with a simple shared expense ledger.",
+        content: "Track student spending in taka with shared samples and private browser-saved entries.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -81,6 +81,8 @@ function KhorochKhata() {
   const [category, setCategory] = useState<ExpenseCategory>("Food");
   const [expenseDate, setExpenseDate] = useState(getTodayInDhaka);
   const [formError, setFormError] = useState("");
+  const addExpense = useServerFn(addExpenseFn);
+  const deleteExpense = useServerFn(deleteExpenseFn);
 
   const addMutation = useMutation({
     mutationFn: addExpense,
@@ -118,7 +120,7 @@ function KhorochKhata() {
       return;
     }
 
-    addMutation.mutate(parsed.data, {
+    addMutation.mutate({ data: parsed.data }, {
       onSuccess: () => {
         setTitle("");
         setAmount("");
@@ -328,7 +330,9 @@ function KhorochKhata() {
             <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
               <div className="min-w-0">
                 <h2 className="font-display text-xl font-semibold">Expense history</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Newest dates first</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Newest first · Samples are read-only
+                </p>
               </div>
               <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
                 {expenses.length} {expenses.length === 1 ? "item" : "items"}
@@ -350,7 +354,7 @@ function KhorochKhata() {
                 {expenses.map((expense) => {
                   const Icon = categoryIcons[expense.category];
                   const isDeleting =
-                    deleteMutation.isPending && deleteMutation.variables === expense.id;
+                    deleteMutation.isPending && deleteMutation.variables?.data === expense.id;
 
                   return (
                     <li
@@ -372,20 +376,26 @@ function KhorochKhata() {
                         <p className="text-sm font-semibold tabular-nums sm:text-base">
                           {formatTaka(expense.amount)}
                         </p>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${expense.title}`}
-                          title={`Delete ${expense.title}`}
-                          disabled={deleteMutation.isPending}
-                          onClick={() => deleteMutation.mutate(expense.id)}
-                          className="grid size-9 place-items-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {isDeleting ? (
-                            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                          ) : (
-                            <Trash2 className="size-4" aria-hidden="true" />
-                          )}
-                        </button>
+                        {expense.canDelete ? (
+                          <button
+                            type="button"
+                            aria-label={`Delete ${expense.title}`}
+                            title={`Delete ${expense.title}`}
+                            disabled={deleteMutation.isPending}
+                            onClick={() => deleteMutation.mutate({ data: expense.id })}
+                            className="grid size-9 place-items-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {isDeleting ? (
+                              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <Trash2 className="size-4" aria-hidden="true" />
+                            )}
+                          </button>
+                        ) : (
+                          <span className="rounded-full bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">
+                            Sample
+                          </span>
+                        )}
                       </div>
                     </li>
                   );

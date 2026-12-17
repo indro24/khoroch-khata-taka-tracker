@@ -1,107 +1,19 @@
 import { queryOptions } from "@tanstack/react-query";
-import { z } from "zod";
 
-import { supabase } from "@/integrations/supabase/client";
+import { getExpensesFn } from "./expenses.functions";
+import {
+  EXPENSE_CATEGORIES,
+  type Expense,
+  type ExpenseCategory,
+} from "./expense-schema";
 
-export const EXPENSE_CATEGORIES = [
-  "Food",
-  "Transport",
-  "Education",
-  "Housing",
-  "Entertainment",
-  "Other",
-] as const;
-
-export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
-
-export type Expense = {
-  id: string;
-  title: string;
-  amount: number;
-  category: ExpenseCategory;
-  expenseDate: string;
-};
-
-export const expenseInputSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1, "Enter an expense title")
-    .max(80, "Keep the title under 80 characters"),
-  amount: z
-    .number("Enter a valid amount")
-    .finite("Enter a valid amount")
-    .positive("Amount must be greater than zero")
-    .max(9999999999.99, "Amount is too large"),
-  category: z.enum(EXPENSE_CATEGORIES, "Choose a category"),
-  expenseDate: z.iso.date(),
-});
-
-export type ExpenseInput = z.infer<typeof expenseInputSchema>;
-
-type ExpenseRow = {
-  id: string;
-  title: string;
-  amount: number | string;
-  category: string;
-  expense_date: string;
-};
-
-function mapExpense(row: ExpenseRow): Expense {
-  if (!EXPENSE_CATEGORIES.includes(row.category as ExpenseCategory)) {
-    throw new Error("An expense has an unsupported category");
-  }
-
-  return {
-    id: row.id,
-    title: row.title,
-    amount: Number(row.amount),
-    category: row.category as ExpenseCategory,
-    expenseDate: row.expense_date,
-  };
-}
-
-async function fetchExpenses(): Promise<Expense[]> {
-  const { data, error } = await supabase
-    .from("expenses")
-    .select("id, title, amount, category, expense_date")
-    .order("expense_date", { ascending: false })
-    .order("id", { ascending: false });
-
-  if (error) {
-    throw new Error("Could not load expenses");
-  }
-
-  return data.map(mapExpense);
-}
+export { EXPENSE_CATEGORIES, expenseInputSchema } from "./expense-schema";
+export type { Expense, ExpenseCategory, ExpenseInput } from "./expense-schema";
 
 export const expensesQueryOptions = queryOptions({
   queryKey: ["expenses"],
-  queryFn: fetchExpenses,
+  queryFn: () => getExpensesFn(),
 });
-
-export async function addExpense(input: ExpenseInput): Promise<void> {
-  const expense = expenseInputSchema.parse(input);
-  const { error } = await supabase.from("expenses").insert({
-    title: expense.title,
-    amount: expense.amount,
-    category: expense.category,
-    expense_date: expense.expenseDate,
-  });
-
-  if (error) {
-    throw new Error("Could not add expense");
-  }
-}
-
-export async function deleteExpense(id: string): Promise<void> {
-  const validId = z.uuid().parse(id);
-  const { error } = await supabase.from("expenses").delete().eq("id", validId);
-
-  if (error) {
-    throw new Error("Could not delete expense");
-  }
-}
 
 export function getExpenseTotals(expenses: Expense[]) {
   const byCategory = Object.fromEntries(

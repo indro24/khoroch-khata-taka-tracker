@@ -22,6 +22,7 @@ export type Database = {
           expense_date: string
           id: string
           title: string
+          visitor_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -31,6 +32,7 @@ export type Database = {
           expense_date?: string
           id?: string
           title: string
+          visitor_id?: string | null
         }
         Update: {
           amount?: number
@@ -39,6 +41,7 @@ export type Database = {
           expense_date?: string
           id?: string
           title?: string
+          visitor_id?: string | null
         }
         Relationships: []
       }

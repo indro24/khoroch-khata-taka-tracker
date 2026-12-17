@@ -31,4 +31,4 @@ use the editor.
 
 ## Application architecture
 
-- Keep the demo as a single TanStack Start page backed by one shared public `expenses` table through the generated Supabase client; this intentionally avoids accounts and user-scoped rows because all visitors use the same demo ledger.
+- Keep the demo as a single TanStack Start page; server functions use an encrypted visitor cookie and the server database client because shared samples stay read-only while new entries are private to their creator's browser without a login screen.

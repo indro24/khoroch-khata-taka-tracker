@@ -8,6 +8,7 @@ const expenses: Expense[] = [
     title: "Campus lunch",
     amount: 120,
     category: "Food",
+    canDelete: true,
     expenseDate: "2026-12-16",
   },
   {
@@ -15,6 +16,7 @@ const expenses: Expense[] = [
     title: "Bus to campus",
     amount: 40,
     category: "Transport",
+    canDelete: true,
     expenseDate: "2026-12-15",
   },
   {
@@ -22,6 +24,7 @@ const expenses: Expense[] = [
     title: "Snacks",
     amount: 30,
     category: "Food",
+    canDelete: true,
     expenseDate: "2026-12-15",
   },
 ];
