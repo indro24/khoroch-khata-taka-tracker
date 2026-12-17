@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Keep the demo as a single TanStack Start page backed by one shared public `expenses` table through the generated Supabase client; this intentionally avoids accounts and user-scoped rows because all visitors use the same demo ledger.
